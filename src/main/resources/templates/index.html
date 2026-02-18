@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прогноз погоди України</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 { color: #333; margin-bottom: 30px; text-align: center; font-size: 2.5em; }
+        .select-city { margin-bottom: 30px; }
+        label { display: block; margin-bottom: 10px; color: #555; font-weight: 600; font-size: 1.1em; }
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            background-color: white;
+        }
+        select:hover { border-color: #764ba2; }
+        .weather-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        .city-name { font-size: 2em; margin-bottom: 20px; font-weight: bold; }
+        .current-temp { font-size: 3em; margin-bottom: 10px; font-weight: bold; }
+        .weather-desc { font-size: 1.3em; margin-bottom: 20px; }
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        .detail { display: flex; justify-content: space-between; font-size: 1em; }
+        .forecast { margin-top: 30px; }
+        .forecast h2 { color: #333; margin-bottom: 20px; font-size: 1.5em; }
+        .forecast-days {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        .day-card {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+        .day-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-5px);
+        }
+        .day-date { font-weight: bold; color: #333; margin-bottom: 10px; }
+        .day-temp { font-size: 1.3em; color: #667eea; margin-bottom: 8px; }
+        .day-min-max { font-size: 0.9em; color: #666; }
+        .error { background: #ff6b6b; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🌤️ Прогноз погоди України</h1>
+
+    <div class="select-city">
+        <label for="citySelect">Виберіть місто:</label>
+        <form method="get" action="/">
+            <select id="citySelect" name="city" onchange="this.form.submit()">
+                <option th:each="city : ${cities}"
+                        th:value="${city.name}"
+                        th:text="${city.name}"
+                        th:selected="${city.name == cityName}"></option>
+            </select>
+        </form>
+    </div>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <div th:if="${weather}" class="weather-info">
+        <div class="city-name" th:text="${cityName}"></div>
+        <div class="current-temp">
+            <span th:text="${weather.current.temperature}"></span>°C
+        </div>
+        <div class="weather-desc" th:text="${currentDescription}"></div>
+
+        <div class="weather-details">
+            <div class="detail">
+                <span>Вологість:</span>
+                <strong><span th:text="${weather.current.humidity}"></span>%</strong>
+            </div>
+            <div class="detail">
+                <span>Вітер:</span>
+                <strong><span th:text="${weather.current.windSpeed}"></span> км/год</strong>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${weather}" class="forecast">
+        <h2>Прогноз на 7 днів</h2>
+        <div class="forecast-days">
+            <div class="day-card" th:each="day, stat : ${weather.daily.time}">
+                <div class="day-date" th:text="${day}"></div>
+                <div class="day-temp"><span th:text="${weather.daily.tempMax[stat.index]}"></span>°C</div>
+                <div class="day-min-max">мін: <span th:text="${weather.daily.tempMin[stat.index]}"></span>°C</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
